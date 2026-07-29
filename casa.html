@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Casa de Campo Moderna - Proyecto Arquitectónico</title>
+    <style>
+        /* ========== RESET Y BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background: #1a1a1a;
+            color: #eee;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+
+        /* ========== INTERFAZ ========== */
+        #info {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 10px 16px;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-left: 4px solid #c9a87c;
+            pointer-events: none;
+            z-index: 10;
+            transition: transform 0.3s ease;
+            max-width: 70%;
+        }
+
+        #info h1 {
+            font-size: clamp(14px, 3vw, 20px);
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        #info h1 span {
+            color: #c9a87c;
+            font-weight: 600;
+        }
+
+        #info p {
+            font-size: clamp(9px, 1.5vw, 12px);
+            opacity: 0.7;
+            margin-top: 2px;
+            display: none;
+        }
+
+        #info p.show {
+            display: block;
+        }
+
+        /* ========== CONTROLES ========== */
+        #controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.75);
+            padding: 8px 12px;
+            border-radius: 30px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+            border: 1px solid rgba(201, 168, 124, 0.2);
+            max-width: 96%;
+            transition: all 0.3s ease;
+        }
+
+        #controls button {
+            background: transparent;
+            border: 1px solid rgba(201, 168, 124, 0.25);
+            color: #ddd;
+            padding: 5px 10px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: clamp(9px, 1.8vw, 12px);
+            transition: all 0.25s ease;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+            touch-action: manipulation;
+            min-height: 32px;
+            min-width: 44px;
+        }
+
+        #controls button:hover {
+            background: rgba(201, 168, 124, 0.2);
+            border-color: #c9a87c;
+            transform: translateY(-1px);
+        }
+
+        #controls button:active {
+            transform: scale(0.95);
+        }
+
+        #controls button.active {
+            background: #c9a87c;
+            color: #1a1a1a;
+            border-color: #c9a87c;
+            font-weight: 600;
+        }
+
+        /* ========== BOTÓN MENÚ MÓVIL ========== */
+        #menu-toggle {
+            display: none;
+            position: absolute;
+            bottom: 90px;
+            right: 16px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(201, 168, 124, 0.3);
+            color: #c9a87c;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+            z-index: 11;
+            touch-action: manipulation;
+            transition: all 0.3s ease;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #menu-toggle:active {
+            transform: scale(0.9);
+        }
+
+        /* ========== CANVAS 3D ========== */
+        #three-canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            touch-action: none;
+        }
+
+        /* ========== PLANO 2D OVERLAY ========== */
+        #plano-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            display: none;
+        }
+
+        #plano-overlay canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: rgba(20, 20, 20, 0.88);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            #info {
+                top: 10px;
+                left: 10px;
+                padding: 8px 12px;
+                max-width: 60%;
+            }
+
+            #info h1 {
+                font-size: 14px;
+            }
+
+            #info p {
+                display: none;
+            }
+
+            #controls {
+                bottom: 16px;
+                padding: 6px 10px;
+                gap: 4px;
+                max-width: 98%;
+                border-radius: 20px;
+                display: none;
+            }
+
+            #controls.show {
+                display: flex;
+                bottom: 80px;
+                background: rgba(0, 0, 0, 0.85);
+                padding: 10px 14px;
+                gap: 5px;
+                max-width: 96%;
+                border-radius: 16px;
+            }
+
+            #controls button {
+                font-size: 10px;
+                padding: 4px 8px;
+                min-height: 28px;
+                min-width: 36px;
+                flex: 0 1 auto;
+            }
+
+            #menu-toggle {
+                display: flex;
+            }
+
+            #controls button.active {
+                background: #c9a87c;
+                color: #1a1a1a;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #info {
+                top: 8px;
+                left: 8px;
+                padding: 6px 10px;
+                max-width: 55%;
+                border-left-width: 3px;
+            }
+
+            #info h1 {
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            }
+
+            #controls.show {
+                padding: 8px 10px;
+                gap: 3px;
+                bottom: 70px;
+            }
+
+            #controls button {
+                font-size: 8px;
+                padding: 3px 6px;
+                min-height: 24px;
+                min-width: 30px;
+                border-width: 1px;
+            }
+
+            #menu-toggle {
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+                bottom: 76px;
+                right: 12px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            #controls {
+                display: flex !important;
+            }
+
+            #menu-toggle {
+                display: none !important;
+            }
+        }
+
+        /* ========== SCROLLBAR OCULTA ========== */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* ========== ANIMACIONES ========== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #controls.show {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ====== INFO ====== -->
+    <div id="info">
+        <h1>🏡 <span>Casa Los Álamos</span></h1>
+        <p class="show">Terreno 12×50m · Jardín 7m · 2 pisos</p>
+    </div>
+
+    <!-- ====== MENÚ MÓVIL ====== -->
+    <button id="menu-toggle" aria-label="Toggle menu">☰</button>
+
+    <!-- ====== CONTROLES ====== -->
+    <div id="controls">
+        <button id="btn-aerea" class="active">🌳 Aérea</button>
+        <button id="btn-fachada">🏠 Fachada</button>
+        <button id="btn-jardin">🌿 Jardín</button>
+        <button id="btn-plano">📐 Plano</button>
+        <button id="btn-piso1">📌 P1</button>
+        <button id="btn-piso2">📌 P2</button>
+        <button id="btn-reset">🔄 Reset</button>
+    </div>
+
+    <!-- ====== PLANO 2D OVERLAY ====== -->
+    <div id="plano-overlay">
+        <canvas id="plano-canvas"></canvas>
+    </div>
+
+    <!-- ====== THREE.JS ====== -->
+    <div id="three-canvas"></div>
+
+    <!-- ====== SCRIPTS ====== -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        // ================================================================
+        //  MÓDULO PRINCIPAL - Three.js + Plano 2D
+        // ================================================================
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // -------- REFERENCIAS DOM --------
+        const container = document.getElementById('three-canvas');
+        const planoOverlay = document.getElementById('plano-overlay');
+        const planoCanvas = document.getElementById('plano-canvas');
+        const menuToggle = document.getElementById('menu-toggle');
+        const controls = document.getElementById('controls');
+
+        // -------- ESCENA --------
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x87CEEB);
+        scene.fog = new THREE.Fog(0x87CEEB, 70, 140);
+
+        // -------- CÁMARA --------
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+        camera.position.set(25, 20, 35);
+        camera.lookAt(6, 0, 15);
+
+        // -------- RENDERERS --------
+        const renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            powerPreference: "high-performance"
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.2;
+        container.appendChild(renderer.domElement);
+
+        // CSS2D para etiquetas
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        labelRenderer.domElement.style.zIndex = '2';
+        container.appendChild(labelRenderer.domElement);
+
+        // -------- CONTROLES --------
+        const orbitControls = new OrbitControls(camera, renderer.domElement);
+        orbitControls.enableDamping = true;
+        orbitControls.dampingFactor = 0.08;
+        orbitControls.maxPolarAngle = Math.PI / 2.2;
+        orbitControls.minDistance = 4;
+        orbitControls.maxDistance = 70;
+        orbitControls.target.set(6, 0, 15);
+        orbitControls.update();
+
+        // -------- LUCES --------
+        const ambientLight = new THREE.AmbientLight(0x404060, 0.5);
+        scene.add(ambientLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffeedd, 2.8);
+        sunLight.position.set(30, 35, 25);
+        sunLight.castShadow = true;
+        sunLight.shadow.mapSize.width = 2048;
+        sunLight.shadow.mapSize.height = 2048;
+        sunLight.shadow.camera.near = 0.5;
+        sunLight.shadow.camera.far = 80;
+        sunLight.shadow.camera.left = -40;
+        sunLight.shadow.camera.right = 40;
+        sunLight.shadow.camera.top = 40;
+        sunLight.shadow.camera.bottom = -40;
+        scene.add(sunLight);
+
+        const fillLight = new THREE.DirectionalLight(0x88ccff, 0.3);
+        fillLight.position.set(-20, 10, -20);
+        scene.add(fillLight);
+
+        const hemiLight = new THREE.HemisphereLight(0x87CEEB, 0x3a7d44, 0.5);
+        scene.add(hemiLight);
+
+        // -------- MATERIALES --------
+        function generateBumpCanvas() {
+            const c = document.createElement('canvas');
+            c.width = 64;
+            c.height = 64;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#888';
+            ctx.fillRect(0, 0, 64, 64);
+            for (let i = 0; i < 500; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? '#aaa' : '#666';
+                ctx.fillRect(Math.random() * 64, Math.random() * 64, 2, 2);
+            }
+            return c;
+        }
+
+        const bumpTexture = new THREE.CanvasTexture(generateBumpCanvas());
+
+        const materiales = {
+            piedra: new THREE.MeshStandardMaterial({ color: 0x8a7f6e, roughness: 0.8, bumpMap: bumpTexture,
+                bumpScale: 0.02 }),
+            madera: new THREE.MeshStandardMaterial({ color: 0x8b6b4d, roughness: 0.7 }),
+            maderaClara: new THREE.MeshStandardMaterial({ color: 0xbc9a7a, roughness: 0.7 }),
+            teja: new THREE.MeshStandardMaterial({ color: 0x9a5a3a, roughness: 0.9 }),
+            concreto: new THREE.MeshStandardMaterial({ color: 0xd4c9b8, roughness: 0.6 }),
+            vidrio: new THREE.MeshStandardMaterial({ color: 0xadd8e6, roughness: 0.05, metalness: 0.1,
+                transparent: true, opacity: 0.35 }),
+            cesped: new THREE.MeshStandardMaterial({ color: 0x6a9e4b, roughness: 0.9 }),
+            camino: new THREE.MeshStandardMaterial({ color: 0xbcae8f, roughness: 0.9 }),
+            pisoInterior: new THREE.MeshStandardMaterial({ color: 0xd4c9b8, roughness: 0.6 }),
+            paredBlanca: new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.8 }),
+            maderaOscura: new THREE.MeshStandardMaterial({ color: 0x5d3a1a, roughness: 0.8 }),
+            metal: new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.4, metalness: 0.6 }),
+            granito: new THREE.MeshStandardMaterial({ color: 0x8a8a8a, roughness: 0.3, metalness: 0.1 })
+        };
+
+        // ================================================================
+        //  1. TERRENO
+        // ================================================================
+        const groundShape = new THREE.Shape();
+        groundShape.moveTo(0, 0);
+        groundShape.lineTo(12, 0);
+        groundShape.lineTo(6.5, 50);
+        groundShape.lineTo(0, 50);
+        groundShape.closePath();
+
+        const groundGeom = new THREE.ShapeGeometry(groundShape);
+        const ground = new THREE.Mesh(groundGeom, materiales.cesped);
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.set(0, -0.05, 0);
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // Límites del terreno
+        const boundaryPoints = [
+            new THREE.Vector3(0, 0.02, 0),
+            new THREE.Vector3(12, 0.02, 0),
+            new THREE.Vector3(6.5, 0.02, 50),
+            new THREE.Vector3(0, 0.02, 50),
+            new THREE.Vector3(0, 0.02, 0)
+        ];
+        const boundaryGeom = new THREE.BufferGeometry().setFromPoints(boundaryPoints);
+        const boundaryMat = new THREE.LineBasicMaterial({
+            color: 0x4a7c3f,
+            transparent: true,
+            opacity: 0.25
+        });
+        const boundaryLine = new THREE.Line(boundaryGeom, boundaryMat);
+        scene.add(boundaryLine);
+
+        // ================================================================
+        //  2. CASA - PRIMER PISO
+        // ================================================================
+        const casaX = 0;
+        const casaZ = 0;
+        const anchoCasa = 5.0;
+        const largoCasa = 22.0;
+        const alturaPiso = 3.0;
+
+        // Piso PB
+        const pisoPB = new THREE.Mesh(
+            new THREE.BoxGeometry(anchoCasa, 0.3, largoCasa),
+            materiales.pisoInterior
+        );
+        pisoPB.position.set(casaX + anchoCasa / 2, 0.15, casaZ + largoCasa / 2);
+        pisoPB.receiveShadow = true;
+        pisoPB.castShadow = true;
+        scene.add(pisoPB);
+
+        // Función para crear muros
+        function createWall(w, h, d, x, y, z, color = 0xf5f0e8) {
+            const m = new THREE.Mesh(
+                new THREE.BoxGeometry(w, h, d),
+                new THREE.MeshStandardMaterial({ color, roughness: 0.7 })
+            );
+            m.position.set(x, y, z);
+            m.castShadow = true;
+            m.receiveShadow = true;
+            scene.add(m);
+            return m;
+        }
+
+        // Muros exteriores PB
+        createWall(anchoCasa, alturaPiso, 0.2, casaX + anchoCasa / 2, alturaPiso / 2, casaZ + 0.1);
+        createWall(anchoCasa, alturaPiso, 0.2, casaX + anchoCasa / 2, alturaPiso / 2, casaZ + largoCasa - 0.1);
+        createWall(0.2, alturaPiso, largoCasa, casaX + 0.1, alturaPiso / 2, casaZ + largoCasa / 2);
+
+        // Muro divisorio baño
+        createWall(0.15, alturaPiso, anchoCasa - 0.4, casaX + anchoCasa / 2, alturaPiso / 2, casaZ + 11.5);
+
+        // Ventanales lado jardín
+        const vidrioPB = new THREE.Mesh(
+            new THREE.BoxGeometry(0.1, 2.4, largoCasa - 2),
+            materiales.vidrio
+        );
+        vidrioPB.position.set(casaX + anchoCasa - 0.05, 1.7, casaZ + largoCasa / 2 + 0.5);
+        vidrioPB.castShadow = true;
+        scene.add(vidrioPB);
+
+        // Marcos verticales PB
+        for (let i = 0; i < 5; i++) {
+            const marco = new THREE.Mesh(
+                new THREE.BoxGeometry(0.1, 2.4, 0.08),
+                materiales.madera
+            );
+            marco.position.set(casaX + anchoCasa - 0.05, 1.7, casaZ + 2 + i * 4.5);
+            scene.add(marco);
+        }
+
+        // Puerta principal
+        const puerta = new THREE.Mesh(
+            new THREE.BoxGeometry(1.2, 2.4, 0.08),
+            materiales.maderaOscura
+        );
+        puerta.position.set(casaX + anchoCasa / 2, 1.3, casaZ + 0.15);
+        scene.add(puerta);
+
+        // ================================================================
+        //  3. DISTRIBUCIÓN INTERIOR PISO 1
+        // ================================================================
+        // 1. SALA: 5.00 x 4.00 m
+        const salaLabel = createLabel('🛋️ SALA 5×4m', casaX + 2.5, 1.8, casaZ + 2.0, '#c9a87c');
+        const mesaCentro = new THREE.Mesh(
+            new THREE.BoxGeometry(0.8, 0.4, 1.2),
+            materiales.madera
+        );
+        mesaCentro.position.set(casaX + 2.5, 0.5, casaZ + 2.0);
+        mesaCentro.castShadow = true;
+        scene.add(mesaCentro);
+
+        const sofa = new THREE.Mesh(
+            new THREE.BoxGeometry(2.0, 0.5, 1.0),
+            new THREE.MeshStandardMaterial({ color: 0x5d7a8a, roughness: 0.6 })
+        );
+        sofa.position.set(casaX + 1.5, 0.45, casaZ + 1.5);
+        sofa.castShadow = true;
+        scene.add(sofa);
+
+        // 2. COMEDOR: 5.00 x 3.00 m
+        const comedorLabel = createLabel('🍽️ COMEDOR 5×3m', casaX + 2.5, 1.8, casaZ + 5.5, '#c9a87c');
+        const mesaComedor = new THREE.Mesh(
+            new THREE.BoxGeometry(0.9, 0.4, 1.6),
+            materiales.madera
+        );
+        mesaComedor.position.set(casaX + 2.5, 0.5, casaZ + 5.5);
+        mesaComedor.castShadow = true;
+        scene.add(mesaComedor);
+
+        // 3. COCINA: 5.00 x 3.00 m
+        const cocinaLabel = createLabel('🍳 COCINA 5×3m', casaX + 2.5, 1.8, casaZ + 8.5, '#c9a87c');
+        const meson1 = new THREE.Mesh(
+            new THREE.BoxGeometry(2.0, 0.6, 0.8),
+            materiales.granito
+        );
+        meson1.position.set(casaX + 3.0, 0.5, casaZ + 7.5);
+        meson1.castShadow = true;
+        meson1.receiveShadow = true;
+        scene.add(meson1);
+
+        const meson2 = new THREE.Mesh(
+            new THREE.BoxGeometry(0.8, 0.6, 1.2),
+            materiales.granito
+        );
+        meson2.position.set(casaX + 4.0, 0.5, casaZ + 8.5);
+        meson2.castShadow = true;
+        meson2.receiveShadow = true;
+        scene.add(meson2);
+
+        const barra = new THREE.Mesh(
+            new THREE.BoxGeometry(1.2, 0.5, 0.5),
+            materiales.madera
+        );
+        barra.position.set(casaX + 1.5, 0.45, casaZ + 8.0);
+        barra.castShadow = true;
+        scene.add(barra);
+
+        // 4. BAÑO SOCIAL: 1.50 x 2.10 m
+        const banoLabel = createLabel('🚽 BAÑO 1.5×2.1m', casaX + 2.5, 1.8, casaZ + 11.5, '#c9a87c');
+
+        // 5. ESCALERAS: 0.90 m
+        const escalerasLabel = createLabel('⬆️ ESCALERAS 0.9m', casaX + 3.5, 1.8, casaZ + 14.0, '#c9a87c');
+        for (let i = 0; i < 8; i++) {
+            const step = new THREE.Mesh(
+                new THREE.BoxGeometry(0.9, 0.15, 0.3),
+                materiales.madera
+            );
+            step.position.set(casaX + 3.5, 0.25 + i * 0.18, casaZ + 12.8 + i * 0.35);
+            step.castShadow = true;
+            step.receiveShadow = true;
+            scene.add(step);
+        }
+
+        // 6. LAVANDERÍA: 5.00 x 2.50 m
+        const lavanderiaLabel = createLabel('🧺 LAVANDERÍA 5×2.5m', casaX + 2.5, 1.8, casaZ + 19.0, '#c9a87c');
+        const lavadora = new THREE.Mesh(
+            new THREE.BoxGeometry(0.6, 0.8, 0.6),
+            new THREE.MeshStandardMaterial({ color: 0xeeeeee, roughness: 0.3, metalness: 0.2 })
+        );
+        lavadora.position.set(casaX + 1.5, 0.5, casaZ + 18.5);
+        lavadora.castShadow = true;
+        scene.add(lavadora);
+
+        const patioLabel = createLabel('🌿 PATIO', casaX + 2.5, 1.8, casaZ + 21.0, '#c9a87c');
+
+        // ================================================================
+        //  4. SEGUNDO PISO
+        // ================================================================
+        const alturaPiso2 = 2.8;
+        const offsetY2 = alturaPiso + 0.15;
+
+        const piso2 = new THREE.Mesh(
+            new THREE.BoxGeometry(anchoCasa - 0.4, 0.2, largoCasa - 0.4),
+            new THREE.MeshStandardMaterial({ color: 0xbcae8f, roughness: 0.7 })
+        );
+        piso2.position.set(casaX + anchoCasa / 2, offsetY2 + 0.1, casaZ + largoCasa / 2);
+        piso2.receiveShadow = true;
+        piso2.castShadow = true;
+        scene.add(piso2);
+
+        // Muros exteriores P2
+        createWall(anchoCasa - 0.4, alturaPiso2, 0.2, casaX + anchoCasa / 2, offsetY2 + alturaPiso2 / 2, casaZ + 0.1,
+            0xf0ebe0);
+        createWall(anchoCasa - 0.4, alturaPiso2, 0.2, casaX + anchoCasa / 2, offsetY2 + alturaPiso2 / 2, casaZ + largoCasa -
+            0.1, 0xf0ebe0);
+        createWall(0.2, alturaPiso2, largoCasa - 0.4, casaX + 0.2, offsetY2 + alturaPiso2 / 2, casaZ + largoCasa / 2,
+            0xf0ebe0);
+
+        const vidrioP2 = new THREE.Mesh(
+            new THREE.BoxGeometry(0.1, 2.0, largoCasa - 3),
+            materiales.vidrio
+        );
+        vidrioP2.position.set(casaX + anchoCasa - 0.05, offsetY2 + 1.5, casaZ + largoCasa / 2 + 0.5);
+        vidrioP2.castShadow = true;
+        scene.add(vidrioP2);
+
+        for (let i = 0; i < 5; i++) {
+            const marco = new THREE.Mesh(
+                new THREE.BoxGeometry(0.1, 2.0, 0.08),
+                materiales.madera
+            );
+            marco.position.set(casaX + anchoCasa - 0.05, offsetY2 + 1.5, casaZ + 2.5 + i * 4.5);
+            scene.add(marco);
+        }
+
+        // Barandal P2
+        for (let i = 0; i < 10; i++) {
+            const bar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.03, 0.03, 0.8, 6),
+                materiales.madera
+            );
+            bar.position.set(casaX + anchoCasa - 0.05, offsetY2 + 0.5, casaZ + 1.5 + i * 2.2);
+            scene.add(bar);
+        }
+        const barH = new THREE.Mesh(
+            new THREE.BoxGeometry(0.05, 0.04, largoCasa - 3),
+            materiales.madera
+        );
+        barH.position.set(casaX + anchoCasa - 0.05, offsetY2 + 0.9, casaZ + largoCasa / 2 + 0.5);
+        scene.add(barH);
+
+        // ================================================================
+        //  5. DISTRIBUCIÓN PISO 2
+        // ================================================================
+        const dpLabel = createLabel('🛏️ DORMITORIO PRINCIPAL', casaX + 2.5, offsetY2 + 1.8, casaZ + 3.5, '#c9a87c');
+        const cama = new THREE.Mesh(
+            new THREE.BoxGeometry(1.6, 0.3, 2.0),
+            new THREE.MeshStandardMaterial({ color: 0x5d3a1a, roughness: 0.8 })
+        );
+        cama.position.set(casaX + 2.5, offsetY2 + 0.35, casaZ + 3.5);
+        cama.castShadow = true;
+        scene.add(cama);
+
+        const ds1Label = createLabel('🛏️ DORMITORIO 2', casaX + 2.5, offsetY2 + 1.8, casaZ + 10.5, '#c9a87c');
+        const cama1 = new THREE.Mesh(
+            new THREE.BoxGeometry(1.4, 0.3, 1.8),
+            new THREE.MeshStandardMaterial({ color: 0x5d3a1a, roughness: 0.8 })
+        );
+        cama1.position.set(casaX + 2.5, offsetY2 + 0.35, casaZ + 10.5);
+        cama1.castShadow = true;
+        scene.add(cama1);
+
+        const bano2Label = createLabel('🚽 BAÑO COMPLETO', casaX + 2.5, offsetY2 + 1.8, casaZ + 15.5, '#c9a87c');
+        const salaEstarLabel = createLabel('🛋️ SALA DE ESTAR', casaX + 2.5, offsetY2 + 1.8, casaZ + 19.5, '#c9a87c');
+
+        // ================================================================
+        //  6. TECHO
+        // ================================================================
+        const techoAltura = 1.8;
+        const techoAncho = anchoCasa + 1.2;
+
+        const techoShape = new THREE.Shape();
+        techoShape.moveTo(-techoAncho / 2, 0);
+        techoShape.lineTo(0, techoAltura);
+        techoShape.lineTo(techoAncho / 2, 0);
+        techoShape.lineTo(-techoAncho / 2, 0);
+
+        const techoExtrudeSettings = {
+            steps: 1,
+            depth: largoCasa + 1.2,
+            bevelEnabled: false
+        };
+
+        const techoGeom = new THREE.ExtrudeGeometry(techoShape, techoExtrudeSettings);
+        const techoMesh = new THREE.Mesh(techoGeom, materiales.teja);
+        techoMesh.position.set(casaX + anchoCasa / 2, offsetY2 + alturaPiso2, casaZ - 0.6);
+        techoMesh.castShadow = true;
+        techoMesh.receiveShadow = true;
+        scene.add(techoMesh);
+
+        const cumbreraTecho = new THREE.Mesh(
+            new THREE.BoxGeometry(0.08, 0.08, largoCasa + 1.4),
+            materiales.maderaOscura
+        );
+        cumbreraTecho.position.set(casaX + anchoCasa / 2, offsetY2 + alturaPiso2 + techoAltura, casaZ + largoCasa / 2);
+        scene.add(cumbreraTecho);
+
+        // ================================================================
+        //  7. ELEMENTOS EXTERIORES
+        // ================================================================
+        // Terraza
+        const terraza = new THREE.Mesh(
+            new THREE.BoxGeometry(1.2, 0.15, 3),
+            new THREE.MeshStandardMaterial({ color: 0xbcae8f, roughness: 0.9 })
+        );
+        terraza.position.set(casaX + anchoCasa + 0.6, 0.2, casaZ + 4);
+        terraza.receiveShadow = true;
+        terraza.castShadow = true;
+        scene.add(terraza);
+
+        // Balcón P2
+        const balcon = new THREE.Mesh(
+            new THREE.BoxGeometry(0.8, 0.12, 4),
+            new THREE.MeshStandardMaterial({ color: 0x8b6b4d, roughness: 0.8 })
+        );
+        balcon.position.set(casaX + anchoCasa + 0.4, offsetY2 + 0.1, casaZ + 6);
+        balcon.receiveShadow = true;
+        balcon.castShadow = true;
+        scene.add(balcon);
+
+        for (let i = 0; i < 5; i++) {
+            const bar = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.04, 0.04, 0.8, 6),
+                materiales.madera
+            );
+            bar.position.set(casaX + anchoCasa + 0.4, offsetY2 + 0.5, casaZ + 4 + i * 1);
+            scene.add(bar);
+        }
+
+        // ================================================================
+        //  8. JARDÍN (Simplificado para rendimiento)
+        // ================================================================
+        // Sendero de piedra
+        const piedras = [
+            [6.5, 0.1, 3],
+            [7.5, 0.1, 8],
+            [8.5, 0.1, 14],
+            [7.0, 0.1, 20],
+            [8.0, 0.1, 26],
+            [7.5, 0.1, 32],
+            [6.8, 0.1, 38],
+            [5.5, 0.1, 44]
+        ];
+        piedras.forEach(([x, y, z]) => {
+            const s = 0.5 + Math.random() * 0.4;
+            const p = new THREE.Mesh(
+                new THREE.CylinderGeometry(s / 2, s / 2, 0.06, 6),
+                materiales.camino
+            );
+            p.position.set(x, 0.05, z);
+            p.rotation.y = Math.random() * Math.PI;
+            p.receiveShadow = true;
+            scene.add(p);
+        });
+
+        // Árboles
+        function createTree(x, z, scale = 1, type = 'ornamental') {
+            const group = new THREE.Group();
+
+            const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.15 * scale, 0.25 * scale, 1.5 * scale, 6),
+                new THREE.MeshStandardMaterial({ color: 0x5d3a1a, roughness: 0.9 })
+            );
+            trunk.position.y = 0.75 * scale;
+            trunk.castShadow = true;
+            group.add(trunk);
+
+            const crownColor = type === 'frutal' ? 0x2d6a4f : 0x3a7d44;
+            const crown = new THREE.Mesh(
+                new THREE.SphereGeometry(0.8 * scale, 6, 6),
+                new THREE.MeshStandardMaterial({ color: crownColor, roughness: 0.8 })
+            );
+            crown.position.y = 1.8 * scale + 0.4 * scale;
+            crown.castShadow = true;
+            crown.receiveShadow = true;
+            group.add(crown);
+
+            if (type === 'frutal') {
+                for (let i = 0; i < 6; i++) {
+                    const fruit = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.08 * scale, 4, 4),
+                        new THREE.MeshStandardMaterial({ color: 0xe67e22, roughness: 0.6 })
+                    );
+                    const theta = Math.random() * Math.PI * 2;
+                    const phi = Math.random() * Math.PI;
+                    fruit.position.set(
+                        0.6 * scale * Math.sin(theta) * Math.cos(phi),
+                        1.8 * scale + 0.3 * scale * Math.sin(phi),
+                        0.6 * scale * Math.cos(theta) * Math.cos(phi)
+                    );
+                    group.add(fruit);
+                }
+            }
+
+            group.position.set(x, 0, z);
+            scene.add(group);
+            return group;
+        }
+
+        const arbolesPos = [
+            [7.5, 2],
+            [9.0, 7],
+            [7.0, 13],
+            [9.5, 19],
+            [7.8, 25],
+            [8.5, 31],
+            [6.2, 37],
+            [5.0, 43],
+            [4.0, 47]
+        ];
+        arbolesPos.forEach((pos, i) => {
+            const type = i % 2 === 0 ? 'ornamental' : 'frutal';
+            createTree(pos[0], pos[1], 0.8 + Math.random() * 0.4, type);
+        });
+
+        // Macetas
+        function createFlowerPot(x, z, color = 0xb87333) {
+            const g = new THREE.Group();
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.3, 0.4, 0.3, 6),
+                new THREE.MeshStandardMaterial({ color, roughness: 0.9 })
+            );
+            base.position.y = 0.15;
+            base.castShadow = true;
+            g.add(base);
+
+            const flower = new THREE.Mesh(
+                new THREE.SphereGeometry(0.2, 6, 6),
+                new THREE.MeshStandardMaterial({
+                    color: [0xe74c3c, 0xf1c40f, 0x9b59b6, 0xe67e22][Math.floor(Math.random() * 4)],
+                    roughness: 0.6
+                })
+            );
+            flower.position.y = 0.4;
+            flower.castShadow = true;
+            g.add(flower);
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return g;
+        }
+
+        const macetasPos = [
+            [6.0, 1],
+            [10.0, 5],
+            [6.5, 10],
+            [10.5, 16],
+            [7.0, 22],
+            [9.0, 28],
+            [6.0, 34],
+            [4.5, 40],
+            [5.5, 45]
+        ];
+        macetasPos.forEach(pos => createFlowerPot(pos[0], pos[1]));
+
+        // Pérgola
+        function createPergola(x, z) {
+            const g = new THREE.Group();
+
+            const postes = [
+                [-1.2, -1.2],
+                [-1.2, 1.2],
+                [1.2, -1.2],
+                [1.2, 1.2]
+            ];
+            postes.forEach(([dx, dz]) => {
+                const post = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.08, 0.1, 2.2, 6),
+                    materiales.madera
+                );
+                post.position.set(dx, 1.1, dz);
+                post.castShadow = true;
+                g.add(post);
+            });
+
+            const vigas = [
+                [-1.2, 0, 2.4],
+                [1.2, 0, 2.4],
+                [0, -1.2, 2.4],
+                [0, 1.2, 2.4]
+            ];
+            vigas.forEach(([dx, dz, len]) => {
+                const viga = new THREE.Mesh(
+                    new THREE.BoxGeometry(len, 0.06, 0.06),
+                    materiales.madera
+                );
+                viga.position.set(dx, 2.15, dz);
+                g.add(viga);
+            });
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return g;
+        }
+        createPergola(8.5, 16);
+
+        // Columpio
+        function createSwing(x, z) {
+            const group = new THREE.Group();
+
+            const postMat = new THREE.MeshStandardMaterial({ color: 0x8b6b4d, roughness: 0.8 });
+            const poste1 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.08, 2.5, 8),
+                postMat
+            );
+            poste1.position.set(-0.8, 1.25, 0);
+            poste1.castShadow = true;
+            group.add(poste1);
+
+            const poste2 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.08, 2.5, 8),
+                postMat
+            );
+            poste2.position.set(0.8, 1.25, 0);
+            poste2.castShadow = true;
+            group.add(poste2);
+
+            const travesano = new THREE.Mesh(
+                new THREE.BoxGeometry(1.8, 0.06, 0.06),
+                postMat
+            );
+            travesano.position.set(0, 2.5, 0);
+            travesano.castShadow = true;
+            group.add(travesano);
+
+            const cadenaMat = new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.4, metalness: 0.6 });
+
+            const cadena1 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.015, 0.015, 1.4, 4),
+                cadenaMat
+            );
+            cadena1.position.set(-0.5, 1.1, 0);
+            group.add(cadena1);
+
+            const cadena2 = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.015, 0.015, 1.4, 4),
+                cadenaMat
+            );
+            cadena2.position.set(0.5, 1.1, 0);
+            group.add(cadena2);
+
+            const asiento = new THREE.Mesh(
+                new THREE.BoxGeometry(0.6, 0.05, 0.3),
+                new THREE.MeshStandardMaterial({ color: 0x5d3a1a, roughness: 0.8 })
+            );
+            asiento.position.set(0, 0.4, 0);
+            asiento.castShadow = true;
+            asiento.receiveShadow = true;
+            group.add(asiento);
+
+            group.position.set(x, 0, z);
+            scene.add(group);
+            return group;
+        }
+
+        createSwing(9.5, 35);
+
+        // Bancas
+        function createBench(x, z) {
+            const g = new THREE.Group();
+            const asiento = new THREE.Mesh(
+                new THREE.BoxGeometry(1.2, 0.06, 0.5),
+                materiales.madera
+            );
+            asiento.position.y = 0.4;
+            asiento.castShadow = true;
+            g.add(asiento);
+
+            const p1 = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 0.4, 0.5),
+                materiales.madera
+            );
+            p1.position.set(-0.55, 0.2, 0);
+            g.add(p1);
+
+            const p2 = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 0.4, 0.5),
+                materiales.madera
+            );
+            p2.position.set(0.55, 0.2, 0);
+            g.add(p2);
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return g;
+        }
+        createBench(8.0, 22);
+        createBench(7.0, 38);
+
+        // Faroles
+        function createLantern(x, z) {
+            const g = new THREE.Group();
+            const post = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.03, 0.04, 0.8, 6),
+                new THREE.MeshStandardMaterial({ color: 0x2c3e50, roughness: 0.5 })
+            );
+            post.position.y = 0.4;
+            g.add(post);
+
+            const lamp = new THREE.Mesh(
+                new THREE.SphereGeometry(0.1, 6, 6),
+                new THREE.MeshStandardMaterial({
+                    color: 0xf39c12,
+                    emissive: 0xf39c12,
+                    emissiveIntensity: 0.3
+                })
+            );
+            lamp.position.y = 0.85;
+            g.add(lamp);
+
+            g.position.set(x, 0, z);
+            scene.add(g);
+            return g;
+        }
+
+        const farolesPos = [
+            [6.5, 5],
+            [9.5, 12],
+            [7.5, 20],
+            [8.5, 30],
+            [6.0, 42]
+        ];
+        farolesPos.forEach(pos => createLantern(pos[0], pos[1]));
+
+        // Arbustos (reducidos para rendimiento)
+        function createBush(x, z) {
+            const bush = new THREE.Mesh(
+                new THREE.SphereGeometry(0.3 + Math.random() * 0.2, 6, 6),
+                new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.8 })
+            );
+            bush.position.set(x, 0.25, z);
+            bush.castShadow = true;
+            bush.receiveShadow = true;
+            scene.add(bush);
+            return bush;
+        }
+
+        for (let i = 0; i < 20; i++) {
+            const x = 5.5 + Math.random() * 5.5;
+            const z = 1 + Math.random() * 47;
+            if (z > 2 && z < 48 && x > 5.2) {
+                createBush(x, z);
+            }
+        }
+
+        // ================================================================
+        //  9. ETIQUETAS PRINCIPALES
+        // ================================================================
+        function createLabel(text, x, y, z, color = '#c9a87c') {
+            const div = document.createElement('div');
+            div.textContent = text;
+            div.style.color = '#fff';
+            div.style.fontSize = '10px';
+            div.style.fontWeight = '600';
+            div.style.textShadow = '0 2px 12px rgba(0,0,0,0.8)';
+            div.style.background = 'rgba(20,20,20,0.75)';
+            div.style.padding = '2px 10px';
+            div.style.borderRadius = '16px';
+            div.style.borderLeft = `3px solid ${color}`;
+            div.style.backdropFilter = 'blur(4px)';
+            div.style.pointerEvents = 'none';
+            div.style.whiteSpace = 'nowrap';
+            div.style.fontSize = window.innerWidth < 480 ? '8px' : '10px';
+            const label = new CSS2DObject(div);
+            label.position.set(x, y, z);
+            scene.add(label);
+            return label;
+        }
+
+        createLabel('🏡 Casa Los Álamos', 2.5, 5.0, 11);
+        createLabel('🌿 Jardín Campestre', 8.5, 1.2, 20);
+        createLabel('🪑 Pérgola', 8.5, 2.8, 16);
+        createLabel('🚪 Acceso Principal', 2.5, 1.5, 1);
+        createLabel('🎠 Columpio', 9.5, 1.0, 35);
+
+        // ================================================================
+        //  10. PLANO 2D
+        // ================================================================
+        function drawPlano2D() {
+            const canvas = planoCanvas;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio, 2);
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            canvas.style.width = rect.width + 'px';
+            canvas.style.height = rect.height + 'px';
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const W = rect.width;
+            const H = rect.height;
+            const pad = Math.max(20, Math.min(50, W * 0.05));
+            const escala = Math.min((W - pad * 2) / 12, (H - pad * 2) / 50);
+
+            ctx.fillStyle = 'rgba(20,20,20,0.92)';
+            ctx.fillRect(0, 0, W, H);
+
+            const ox = (W - 12 * escala) / 2;
+            const oy = (H - 50 * escala) / 2;
+
+            // Terreno
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox + 12 * escala, oy);
+            ctx.lineTo(ox + 6.5 * escala, oy + 50 * escala);
+            ctx.lineTo(ox, oy + 50 * escala);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(60, 120, 70, 0.15)';
+            ctx.fill();
+            ctx.strokeStyle = '#6a9e4b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Casa
+            const casaAncho = 5.0;
+            const casaAlto = 22.0;
+            const casaX = ox;
+            const casaY = oy + 2 * escala;
+
+            ctx.fillStyle = 'rgba(180, 160, 140, 0.7)';
+            ctx.fillRect(casaX, casaY, casaAncho * escala, casaAlto * escala);
+            ctx.strokeStyle = '#c9a87c';
+            ctx.lineWidth = 2.5;
+            ctx.strokeRect(casaX, casaY, casaAncho * escala, casaAlto * escala);
+
+            // Medidas de la casa
+            const fontSize = Math.max(7, Math.min(11, W * 0.015));
+            ctx.fillStyle = '#c9a87c';
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            ctx.fillText(`← 5.00m →`, casaX + 0.5 * escala, casaY - 8);
+            ctx.fillText(`22.00m`, casaX - 25, casaY + 11 * escala);
+
+            // Distribución PISO 1
+            ctx.fillStyle = 'rgba(200, 180, 160, 0.2)';
+            ctx.strokeStyle = 'rgba(201, 168, 124, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+
+            const ambientes = [
+                ['SALA 5×4m', 0.2, 0, 4.6, 4],
+                ['COMEDOR 5×3m', 0.2, 4, 4.6, 3],
+                ['COCINA 5×3m', 0.2, 7, 4.6, 3],
+                ['BAÑO 1.5×2.1m', 0.2, 10.5, 4.6, 2.1],
+                ['ESCALERAS 0.9m', 3.0, 12.6, 1.8, 3],
+                ['LAVANDERÍA 5×2.5m', 0.2, 15.6, 4.6, 2.5]
+            ];
+
+            ambientes.forEach(([nombre, dx, dz, dw, dh]) => {
+                const x = casaX + dx * escala;
+                const y = casaY + dz * escala;
+                ctx.fillRect(x, y, dw * escala, dh * escala);
+                ctx.strokeRect(x, y, dw * escala, dh * escala);
+                ctx.fillStyle = '#c9a87c';
+                const fs = Math.max(6, Math.min(9, W * 0.012));
+                ctx.font = `${fs}px sans-serif`;
+                ctx.fillText(nombre, x + 3, y + fs + 2);
+                ctx.fillStyle = 'rgba(200, 180, 160, 0.2)';
+            });
+
+            ctx.setLineDash([]);
+
+            // Patio
+            ctx.fillStyle = 'rgba(100, 180, 80, 0.15)';
+            ctx.fillRect(casaX + 0.2 * escala, casaY + 20 * escala, 4.6 * escala, 2 * escala);
+            ctx.strokeStyle = 'rgba(100, 180, 80, 0.4)';
+            ctx.setLineDash([3, 3]);
+            ctx.strokeRect(casaX + 0.2 * escala, casaY + 20 * escala, 4.6 * escala, 2 * escala);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#7cb342';
+            const fs = Math.max(6, Math.min(8, W * 0.01));
+            ctx.font = `${fs}px sans-serif`;
+            ctx.fillText('🌿 PATIO', casaX + 0.5 * escala, casaY + 21.5 * escala);
+
+            // Jardín
+            const jardinX = casaX + casaAncho * escala;
+            const jardinY = casaY;
+            const jardinAncho = 7 * escala;
+            const jardinAlto = casaAlto * escala;
+
+            ctx.fillStyle = 'rgba(100, 180, 80, 0.1)';
+            ctx.fillRect(jardinX, jardinY, jardinAncho, jardinAlto);
+            ctx.strokeStyle = '#7cb342';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.strokeRect(jardinX, jardinY, jardinAncho, jardinAlto);
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#7cb342';
+            const fs2 = Math.max(8, Math.min(12, W * 0.016));
+            ctx.font = `bold ${fs2}px sans-serif`;
+            ctx.fillText('🌿 JARDÍN LATERAL', jardinX + 0.5 * escala, jardinY + 20);
+            const fs3 = Math.max(7, Math.min(10, W * 0.013));
+            ctx.font = `${fs3}px sans-serif`;
+            ctx.fillText('7m de ancho', jardinX + 0.5 * escala, jardinY + 38);
+
+            // Título
+            ctx.fillStyle = '#c9a87c';
+            const fsTitle = Math.max(12, Math.min(18, W * 0.025));
+            ctx.font = `bold ${fsTitle}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText('📐 PRIMER PISO - DISTRIBUCIÓN Y DIMENSIONES', W / 2, 25);
+            const fsSub = Math.max(8, Math.min(12, W * 0.015));
+            ctx.fillStyle = '#aaa';
+            ctx.font = `${fsSub}px sans-serif`;
+            ctx.fillText('Ancho: 5.00m · Largo: 22.00m · Altura: 3.00m', W / 2, 42);
+            ctx.textAlign = 'left';
+        }
+
+        // ================================================================
+        //  11. FUNCIÓN PARA VER PISOS
+        // ================================================================
+        function togglePiso(piso) {
+            const elementosP1 = [];
+            const elementosP2 = [];
+
+            scene.children.forEach(child => {
+                if (child.isMesh || child.isGroup || child.isCSS2DObject) {
+                    if (child.position) {
+                        const y = child.position.y;
+                        if (y > 0.1 && y < 3.0) {
+                            elementosP1.push(child);
+                        } else if (y > 3.0 && y < 6.5) {
+                            elementosP2.push(child);
+                        }
+                    }
+                }
+            });
+
+            const elementosEspecificosP1 = [pisoPB, vidrioPB, salaLabel, comedorLabel, cocinaLabel, banoLabel,
+                escalerasLabel, lavanderiaLabel, patioLabel, puerta, mesaCentro, mesaComedor, meson1, meson2,
+                barra, sofa, lavadora
+            ];
+            const elementosEspecificosP2 = [piso2, vidrioP2, dpLabel, ds1Label, bano2Label, salaEstarLabel,
+                cama, cama1
+            ];
+
+            elementosEspecificosP1.forEach(el => {
+                if (el) {
+                    if (piso === 'piso1') el.visible = true;
+                    else if (piso === 'piso2') el.visible = false;
+                    else el.visible = true;
+                }
+            });
+
+            elementosEspecificosP2.forEach(el => {
+                if (el) {
+                    if (piso === 'piso1') el.visible = false;
+                    else if (piso === 'piso2') el.visible = true;
+                    else el.visible = true;
+                }
+            });
+
+            elementosP1.forEach(el => {
+                if (piso === 'piso1') el.visible = true;
+                else if (piso === 'piso2') el.visible = false;
+                else el.visible = true;
+            });
+
+            elementosP2.forEach(el => {
+                if (piso === 'piso1') el.visible = false;
+                else if (piso === 'piso2') el.visible = true;
+                else el.visible = true;
+            });
+
+            ground.visible = true;
+            boundaryLine.visible = true;
+
+            document.querySelectorAll('#controls button').forEach(b => b.classList.remove('active'));
+            if (piso === 'piso1') document.getElementById('btn-piso1').classList.add('active');
+            else if (piso === 'piso2') document.getElementById('btn-piso2').classList.add('active');
+            else document.getElementById('btn-aerea').classList.add('active');
+
+            if (piso === 'piso1') {
+                camera.position.set(10, 5, 22);
+                orbitControls.target.set(2.5, 1.5, 11);
+            } else if (piso === 'piso2') {
+                camera.position.set(10, 8, 22);
+                orbitControls.target.set(2.5, 4.5, 11);
+            } else {
+                camera.position.set(25, 20, 35);
+                orbitControls.target.set(6, 0, 15);
+            }
+            orbitControls.update();
+
+            // Ocultar menú móvil
+            if (window.innerWidth <= 768) {
+                controls.classList.remove('show');
+            }
+        }
+
+        // ================================================================
+        //  12. CONTROLES DE VISTA
+        // ================================================================
+        function setView(view) {
+            document.querySelectorAll('#controls button').forEach(b => b.classList.remove('active'));
+            const btnMap = {
+                'aerea': 'btn-aerea',
+                'fachada': 'btn-fachada',
+                'jardin': 'btn-jardin',
+                'plano': 'btn-plano',
+                'piso1': 'btn-piso1',
+                'piso2': 'btn-piso2'
+            };
+            const activeBtn = document.getElementById(btnMap[view]);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            planoOverlay.style.display = 'none';
+
+            if (view === 'plano') {
+                planoOverlay.style.display = 'block';
+                requestAnimationFrame(drawPlano2D);
+                if (window.innerWidth <= 768) {
+                    controls.classList.remove('show');
+                }
+                return;
+            }
+
+            if (view === 'piso1' || view === 'piso2') {
+                togglePiso(view);
+                return;
+            }
+
+            togglePiso('ambos');
+
+            const views = {
+                'aerea': { pos: [25, 20, 35], target: [6, 0, 15] },
+                'fachada': { pos: [0, 6, 25], target: [2.5, 2, 11] },
+                'jardin': { pos: [15, 4, 12], target: [8, 1, 20] }
+            };
+            const v = views[view] || views['aerea'];
+            camera.position.set(v.pos[0], v.pos[1], v.pos[2]);
+            orbitControls.target.set(v.target[0], v.target[1], v.target[2]);
+            orbitControls.update();
+
+            if (window.innerWidth <= 768) {
+                controls.classList.remove('show');
+            }
+        }
+
+        // ================================================================
+        //  13. MENÚ MÓVIL
+        // ================================================================
+        menuToggle.addEventListener('click', () => {
+            controls.classList.toggle('show');
+            // Cerrar plano si está abierto
+            if (planoOverlay.style.display === 'block') {
+                planoOverlay.style.display = 'none';
+                document.querySelectorAll('#controls button').forEach(b => b.classList.remove('active'));
+                document.getElementById('btn-aerea').classList.add('active');
+            }
+        });
+
+        // Cerrar menú al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768) {
+                if (!controls.contains(e.target) && e.target !== menuToggle) {
+                    controls.classList.remove('show');
+                }
+            }
+        });
+
+        // ================================================================
+        //  14. EVENTOS
+        // ================================================================
+        document.getElementById('btn-aerea').addEventListener('click', () => setView('aerea'));
+        document.getElementById('btn-fachada').addEventListener('click', () => setView('fachada'));
+        document.getElementById('btn-jardin').addEventListener('click', () => setView('jardin'));
+        document.getElementById('btn-plano').addEventListener('click', () => setView('plano'));
+        document.getElementById('btn-piso1').addEventListener('click', () => setView('piso1'));
+        document.getElementById('btn-piso2').addEventListener('click', () => setView('piso2'));
+        document.getElementById('btn-reset').addEventListener('click', () => {
+            camera.position.set(25, 20, 35);
+            orbitControls.target.set(6, 0, 15);
+            orbitControls.update();
+            togglePiso('ambos');
+            document.querySelectorAll('#controls button').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-aerea').classList.add('active');
+            planoOverlay.style.display = 'none';
+            if (window.innerWidth <= 768) {
+                controls.classList.remove('show');
+            }
+        });
+
+        // ================================================================
+        //  15. REDIMENSIONAR
+        // ================================================================
+        window.addEventListener('resize', () => {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+            labelRenderer.setSize(w, h);
+            if (planoOverlay.style.display === 'block') {
+                requestAnimationFrame(drawPlano2D);
+            }
+
+            // Actualizar tamaño de etiquetas
+            const labels = document.querySelectorAll('.css2d-label');
+            const fontSize = w < 480 ? '8px' : w < 768 ? '9px' : '10px';
+            labels.forEach(label => {
+                if (label.style) {
+                    label.style.fontSize = fontSize;
+                }
+            });
+        });
+
+        // ================================================================
+        //  16. ANIMACIÓN
+        // ================================================================
+        function animate() {
+            requestAnimationFrame(animate);
+            orbitControls.update();
+            renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
+        }
+        animate();
+
+        setView('aerea');
+
+        console.log('🏡 Casa Los Álamos - Proyecto Arquitectónico cargado.');
+        console.log('📱 Adaptado para celulares y tablets con menú táctil.');
+    </script>
+</body>
+</html>
